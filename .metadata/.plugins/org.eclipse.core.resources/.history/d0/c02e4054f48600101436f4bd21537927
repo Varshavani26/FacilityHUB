@@ -1,0 +1,46 @@
+package com.example.facilities.facility;
+
+import com.example.facilities.auth.model.Role;
+import com.example.facilities.user.UserRepository;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/facilities")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
+public class FacilityController {
+    private final FacilityService service;
+    private final UserRepository userRepository;
+
+    @GetMapping
+    public ResponseEntity<List<FacilityDTO>> list() {
+        return ResponseEntity.ok(service.list());
+    }
+
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<FacilityDTO> create(@Valid @RequestBody FacilityDTO dto, Authentication auth) {
+        Long uid = userRepository.findByEmail(auth.getName()).orElseThrow().getId();
+        return ResponseEntity.ok(service.create(dto, uid));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<FacilityDTO> update(@PathVariable Long id, @Valid @RequestBody FacilityDTO dto) {
+        return ResponseEntity.ok(service.update(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}

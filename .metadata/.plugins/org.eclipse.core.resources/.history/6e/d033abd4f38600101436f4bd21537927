@@ -1,0 +1,37 @@
+package com.example.facilities.facility;
+
+import com.example.facilities.facility.Facility;
+import com.example.facilities.facility.FacilityDTO;
+import com.example.facilities.facility.FacilityMapper;
+import com.example.facilities.facility.FacilityRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class FacilityService {
+    private final FacilityRepository repo;
+
+    public List<FacilityDTO> list() {
+        return repo.findAll().stream().map(FacilityMapper::toDto).toList();
+    }
+
+    public FacilityDTO create(FacilityDTO dto, Long userId) {
+        Facility f = FacilityMapper.fromDto(dto);
+        f.setCreatedBy(userId);
+        return FacilityMapper.toDto(repo.save(f));
+    }
+
+    public FacilityDTO update(Long id, FacilityDTO dto) {
+        Facility f = repo.findById(id).orElseThrow();
+        f.setName(dto.getName());
+        f.setDescription(dto.getDescription());
+        f.setAvailability(dto.isAvailability());
+        return FacilityMapper.toDto(repo.save(f));
+    }
+
+    public void delete(Long id) { repo.deleteById(id); }
+}

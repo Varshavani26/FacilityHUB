@@ -1,0 +1,17 @@
+package com.example.facilities.auth;
+
+import com.example.facilities.user.Role;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+public class RegisterRequest {
+	
+	private String name;
+	private String email;
+	private String password;
+	private Role role;
+
+}

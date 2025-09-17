@@ -1,0 +1,20 @@
+package com.example.facilities.facility;
+
+public class FacilityMapper {
+    public static FacilityDTO toDto(Facility f) {
+        return FacilityDTO.builder()
+                .id(f.getId())
+                .name(f.getName())
+                .description(f.getDescription())
+                .availability(f.isAvailability())
+                .build();
+    }
+    public static Facility fromDto(FacilityDTO d) {
+        return Facility.builder()
+                .id(d.getId())
+                .name(d.getName())
+                .description(d.getDescription())
+                .availability(d.isAvailability())
+                .build();
+    }
+}

@@ -1,0 +1,56 @@
+package com.example.facilities.auth;
+
+import com.example.facilities.auth.dto.AuthRequest;
+import com.example.facilities.auth.dto.AuthResponse;
+import com.example.facilities.auth.dto.RegisterRequest;
+import com.example.facilities.config.JwtUtil;
+import com.example.facilities.user.User;
+import com.example.facilities.user.UserRepository;
+import com.example.facilities.user.UserService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/auth")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
+public class AuthController {
+    private final AuthenticationManager authManager;
+    private final JwtUtil jwtUtil;
+    private final CustomUserDetailsService userDetailsService;
+    private final UserService userService;
+    private final UserRepository userRepository;
+
+    @PostMapping("/register")
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest req) {
+        User u = userService.register(req);
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("role", u.getRole().name());
+        claims.put("name", u.getName());
+        String token = jwtUtil.generateToken(u.getEmail(), claims);
+        return ResponseEntity.ok(AuthResponse.builder()
+                .token(token).name(u.getName()).email(u.getEmail()).role(u.getRole()).build());
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequest req) {
+        Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(req.getEmail(), req.getPassword()));
+        UserDetails ud = (UserDetails) auth.getPrincipal();
+        User u = userRepository.findByEmail(ud.getUsername()).orElseThrow();
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("role", u.getRole().name());
+        claims.put("name", u.getName());
+        String token = jwtUtil.generateToken(ud.getUsername(), claims);
+        return ResponseEntity.ok(AuthResponse.builder()
+                .token(token).name(u.getName()).email(u.getEmail()).role(u.getRole()).build());
+    }
+}

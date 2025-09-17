@@ -1,0 +1,5 @@
+package com.example.facilities.user;
+
+public class UserService {
+
+}

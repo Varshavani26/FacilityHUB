@@ -1,0 +1,42 @@
+package com.example.facilities.facility;
+
+import com.example.facilities.user.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/facilities")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
+public class FacilityController {
+    private final FacilityService service;
+    private final UserRepository userRepository;
+
+    @GetMapping
+    public ResponseEntity<List<FacilityDTO>> list() {
+        return ResponseEntity.ok(service.list());
+    }
+
+    @PostMapping
+    
+    public ResponseEntity<FacilityDTO> create( @RequestBody FacilityDTO dto, @RequestParam (required = false )Long userId) {
+       
+        return ResponseEntity.ok(service.create(dto, userId));
+    }
+
+    @PutMapping("/{id}")
+   
+    public ResponseEntity<FacilityDTO> update(@PathVariable Long id,  @RequestBody FacilityDTO dto) {
+        return ResponseEntity.ok(service.update(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}
